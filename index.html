@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Night Sky & Particle/Fireworks Canvas -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+  </div>
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Floating HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="progress-dots" id="progressDots" aria-label="Story progress"></div>
+    </div>
+    <div class="hud-right">
+      <button class="icon-btn is-on" id="soundToggle" type="button" aria-label="Toggle music &amp; sound" title="Toggle music &amp; sound">
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </button>
+      <button class="icon-btn" id="customizeBtn" type="button" aria-label="Personalize message" title="Personalize names & message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <!-- CHAPTER 0: HERO -->
+    <section class="chapter active" data-step="0" aria-label="Welcome">
+      <div class="chapter-inner hero-inner">
+        <p class="kicker hidden" id="heroFrom"></p>
+        <h1 class="display-title" id="heroHeading">
+          Happy New Year<span id="heroComma" class="hidden">,</span><br class="hidden" id="heroBreak" />
+          <span class="gold-italic hidden" id="heroTo"></span>
+        </h1>
+        <p class="subtitle" id="heroSubtitle">
+          I wanted to catch you before 2027 begins — to say sorry properly, make you smile, and maybe bribe you into forgiving me.
+        </p>
+        <div class="cta-row">
+          <button class="btn-primary shimmer" type="button" data-next>
+            <span>Open your wish</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+        <p class="micro-hint" id="musicHint">♪ Sweet background music starts on your first tap</p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: SKY LANTERN -->
+    <section class="chapter" data-step="1" aria-label="Sky Lantern">
+      <div class="chapter-inner">
+        <p class="kicker">A SMALL PEACE OFFERING</p>
+        <h2 class="section-title">I wrote you something</h2>
+        <div class="lantern-stage">
+          <button class="lantern-btn" id="lanternBtn" type="button" aria-label="Release the sky lantern">
+            <div class="lantern-glow"></div>
+            <svg class="lantern-svg" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="lanternCore" cx="50%" cy="62%" r="60%">
+                  <stop offset="0%" stop-color="#fff9db" />
+                  <stop offset="35%" stop-color="#ffd56b" />
+                  <stop offset="75%" stop-color="#f39c3d" />
+                  <stop offset="100%" stop-color="#c45c1b" />
+                </radialGradient>
+                <linearGradient id="lanternRib" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8b3b13" stop-opacity="0.35" />
+                  <stop offset="50%" stop-color="#f7c86a" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#7c2d0b" stop-opacity="0.55" />
+                </linearGradient>
+                <linearGradient id="rimGold" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#9e5b1a" />
+                  <stop offset="50%" stop-color="#ffe29a" />
+                  <stop offset="100%" stop-color="#8f4f16" />
+                </linearGradient>
+              </defs>
+              <!-- Lantern Body -->
+              <path d="M52 28 C58 18, 142 18, 148 28 L170 86 C176 112, 162 178, 142 204 C132 212, 68 212, 58 204 C38 178, 24 112, 30 86 Z" fill="url(#lanternCore)" stroke="rgba(255,224,150,0.65)" stroke-width="1.5"/>
+              <!-- Paper Ribs -->
+              <path d="M78 24 C66 90, 68 156, 78 208" stroke="url(#lanternRib)" stroke-width="2" />
+              <path d="M100 22 C100 90, 100 156, 100 210" stroke="url(#lanternRib)" stroke-width="2" />
+              <path d="M122 24 C134 90, 132 156, 122 208" stroke="url(#lanternRib)" stroke-width="2" />
+              <path d="M31 92 C72 104, 128 104, 169 92" stroke="rgba(166,76,22,0.22)" stroke-width="1.5" />
+              <path d="M40 150 C76 160, 124 160, 160 150" stroke="rgba(166,76,22,0.25)" stroke-width="1.5" />
+              <!-- Inner Heart Motif -->
+              <path d="M100 132 C100 132, 73 114, 73 95 C73 84, 83 78, 92 84 C96 86.5, 98.5 90, 100 92.5 C101.5 90, 104 86.5, 108 84 C117 78, 127 84, 127 95 C127 114, 100 132, 100 132 Z" fill="#b4412c" opacity="0.62"/>
+              <path d="M100 128 C100 128, 77 112, 77 96 C77 87, 84 82.5, 91.5 87.5 C95.5 90, 98.5 93.5, 100 96 C101.5 93.5, 104.5 90, 108.5 87.5 C116 82.5, 123 87, 123 96 C123 112, 100 128, 100 128 Z" fill="#e65c3b" opacity="0.45"/>
+              <!-- Top & Bottom Rims -->
+              <ellipse cx="100" cy="26" rx="48" ry="8" fill="#5e2a12" opacity="0.55" />
+              <ellipse cx="100" cy="204" rx="42" ry="9" fill="url(#rimGold)" opacity="0.85" />
+              <ellipse cx="100" cy="204" rx="28" ry="5" fill="#fff3c4" opacity="0.9" />
+              <!-- Tassel -->
+              <line x1="100" y1="212" x2="100" y2="232" stroke="#f5c76b" stroke-width="2" />
+              <path d="M95 232 L105 232 L108 250 L92 250 Z" fill="#e8a848" />
+            </svg>
+          </button>
+        </div>
+        <p class="subtitle lantern-status" id="lanternHint">Tap the lantern to release it into the sky</p>
+        <div class="cta-row hidden" id="lanternNextWrap">
+          <button class="btn-primary" type="button" data-next>Read my note</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: APOLOGY & HEARTFELT NOTE -->
+    <section class="chapter" data-step="2" aria-label="A Note for You">
+      <div class="chapter-inner note-inner">
+        <p class="kicker">A NOTE FOR YOU</p>
+        <h2 class="section-title">No excuses, just honesty</h2>
+        <div class="note-card glass-card">
+          <p class="note-line" id="noteLine1">Hey, thank you for being one of my favorite people in 2026.</p>
+          <p class="note-line" id="noteLine2">I know I messed up and made you upset, and I'm genuinely sorry. You never deserved that.</p>
+          <p class="note-line" id="noteLine3">In 2027, I just want more laughs, less drama, and to show up way better for you.</p>
+          <div class="note-signoff hidden" id="noteSignoffWrap">
+            <span class="gold-italic" id="noteSignature"></span>
+          </div>
+          <p class="note-ps" id="notePs">P.S. I made a tiny truce game for us next… and spoiler alert: declining isn't allowed.</p>
+        </div>
+        <div class="cta-row">
+          <button class="btn-primary shimmer" type="button" data-next>Okay, show me the game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: TRICKY FORGIVENESS BUTTON GAME -->
+    <section class="chapter" data-step="3" aria-label="Truce Game">
+      <div class="chapter-inner game-inner">
+        <p class="kicker">STEP 1 · THE OFFICIAL TRUCE CHECK</p>
+        <h2 class="section-title">Will you forgive me &amp; play?</h2>
+
+        <div class="mascot-wrap" id="mascotWrap" aria-hidden="true">
+          <svg class="mascot" id="mascotSvg" viewBox="0 0 120 120">
+            <defs>
+              <radialGradient id="mascotGlow" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#fff4c4" />
+                <stop offset="55%" stop-color="#f7c86a" />
+                <stop offset="100%" stop-color="#d6812d" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="46" fill="url(#mascotGlow)" opacity="0.22" class="mascot-halo"/>
+            <path d="M60 16 L71 42 L99 45 L78 64 L84 92 L60 77 L36 92 L42 64 L21 45 L49 42 Z" fill="url(#mascotGlow)" stroke="#fff4cc" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Eyes -->
+            <g class="mascot-eyes">
+              <circle cx="49" cy="56" r="4.2" fill="#2b123f"/>
+              <circle cx="71" cy="56" r="4.2" fill="#2b123f"/>
+              <circle cx="47.8" cy="54.5" r="1.4" fill="#fff"/>
+              <circle cx="69.8" cy="54.5" r="1.4" fill="#fff"/>
+            </g>
+            <!-- Blush -->
+            <ellipse cx="41" cy="63" rx="5.5" ry="3" fill="#ff7c9e" opacity="0.45"/>
+            <ellipse cx="79" cy="63" rx="5.5" ry="3" fill="#ff7c9e" opacity="0.45"/>
+            <!-- Mouth -->
+            <path id="mascotMouth" d="M51 67 Q60 72 69 67" stroke="#2b123f" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <!-- Sweat drop (visible on attempts) -->
+            <path id="mascotSweat" d="M84 36 C89 44, 89 51, 84 51 C79 51, 79 44, 84 36 Z" fill="#8ce0ff" opacity="0"/>
+          </svg>
+        </div>
+
+        <p class="game-commentary" id="trickyCommentary">Be honest… I promise I'm really trying here 🥺</p>
+
+        <!-- Tricky Button Arena -->
+        <div class="tricky-arena glass-card" id="trickyArena">
+          <button class="btn-yes" id="btnYes" type="button">Yes, let's play!</button>
+          <button class="btn-no" id="btnNo" type="button">No, still mad</button>
+        </div>
+
+        <div class="dodge-counter" id="dodgeCounter">Attempts to decline: <strong id="dodgeCountNum">0</strong></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: TRICKY PEACE OFFERING PICKER -->
+    <section class="chapter" data-step="4" aria-label="Peace Offering">
+      <div class="chapter-inner">
+        <p class="kicker">STEP 2 · COMPENSATION TIME</p>
+        <h2 class="section-title">How do I make it up to you?</h2>
+        <p class="subtitle compact">Pick your official peace offering (I owe you this one):</p>
+
+        <div class="treat-grid" id="treatGrid">
+          <button class="treat-card" type="button" data-treat="Coffee &amp; Snacks Run ☕">
+            <span class="treat-emoji">☕</span>
+            <span class="treat-label">Coffee &amp; Snacks</span>
+            <span class="treat-sub">My treat, no arguing</span>
+          </button>
+          <button class="treat-card" type="button" data-treat="Favorite Dessert Date 🍰">
+            <span class="treat-emoji">🍰</span>
+            <span class="treat-label">Favorite Dessert</span>
+            <span class="treat-sub">Extra sweet apology</span>
+          </button>
+          <button class="treat-card" type="button" data-treat="Custom Good Vibes Playlist 🎧">
+            <span class="treat-emoji">🎧</span>
+            <span class="treat-label">A Playlist For You</span>
+            <span class="treat-sub">Handpicked songs only</span>
+          </button>
+          <button class="treat-card" type="button" data-treat="Unlimited Apology Memes 😂">
+            <span class="treat-emoji">😂</span>
+            <span class="treat-label">Unlimited Memes</span>
+            <span class="treat-sub">Certified laugh supply</span>
+          </button>
+        </div>
+
+        <div class="tricky-decline-row" id="treatDeclineArena">
+          <button class="btn-no-mini" id="btnNoTreat" type="button">Nothing, I'm still salty</button>
+        </div>
+        <p class="game-commentary small" id="treatNote">Pick one to lock in your 2027 voucher!</p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: MINI-GAME (CATCH 5 WISHING STARS) -->
+    <section class="chapter" data-step="5" aria-label="Catch Wishing Stars">
+      <div class="chapter-inner">
+        <p class="kicker">STEP 3 · MINI-GAME</p>
+        <h2 class="section-title">Catch 5 Wishing Stars</h2>
+        <p class="subtitle compact">Tap the golden stars for 2027 — and pop any grumpy 2026 drama clouds!</p>
+
+        <div class="star-hud">
+          <div class="star-progress-wrap">
+            <div class="star-progress-bar" id="starProgressBar"></div>
+          </div>
+          <span class="star-score" id="starScore">0 / 5</span>
+        </div>
+
+        <div class="minigame-box glass-card" id="minigameBox">
+          <div class="minigame-overlay" id="minigameOverlay">
+            <p class="minigame-msg" id="minigameMsg">Ready to clear out 2026's bad vibes?</p>
+            <button class="btn-primary shimmer" id="startMiniGameBtn" type="button">Start catching ✨</button>
+          </div>
+        </div>
+        <p class="game-commentary small" id="minigameFeedback">&nbsp;</p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6: THREE FIREWORK WISHES -->
+    <section class="chapter" data-step="6" aria-label="Firework Wishes">
+      <div class="chapter-inner">
+        <p class="kicker">MY WISHES FOR YOU</p>
+        <h2 class="section-title">Light all three rockets</h2>
+
+        <div class="wishes-sky" id="wishesSky">
+          <div class="wish-banner" data-wish="0">Blessed with peace &amp; good vibes ✨</div>
+          <div class="wish-banner" data-wish="1">Success in everything you chase 🌟</div>
+          <div class="wish-banner" data-wish="2">Joy in every little thing you do 💛</div>
+        </div>
+
+        <div class="rockets-row" id="rocketsRow">
+          <button class="rocket-btn" type="button" data-rocket="0" aria-label="Launch rocket 1">
+            <svg viewBox="0 0 80 150" class="rocket-svg">
+              <path d="M40 8 L60 40 L20 40 Z" fill="#e8a848"/>
+              <path d="M40 8 L50 40 L30 40 Z" fill="#ffe49e" opacity="0.55"/>
+              <rect x="24" y="40" width="32" height="62" rx="4" fill="#5e2f91"/>
+              <circle cx="34" cy="56" r="3" fill="#f7d37c"/>
+              <circle cx="48" cy="70" r="2.5" fill="#f7d37c"/>
+              <circle cx="36" cy="84" r="2" fill="#ffe8ab"/>
+              <rect x="38" y="102" width="4" height="36" rx="2" fill="#d9a554"/>
+              <path class="rocket-flame" d="M34 102 Q40 120 46 102" fill="#ffb84d"/>
+            </svg>
+            <span class="rocket-label">Wish 1</span>
+          </button>
+
+          <button class="rocket-btn" type="button" data-rocket="1" aria-label="Launch rocket 2">
+            <svg viewBox="0 0 80 150" class="rocket-svg">
+              <path d="M40 8 L60 40 L20 40 Z" fill="#d95f76"/>
+              <path d="M40 8 L50 40 L30 40 Z" fill="#ffb3c1" opacity="0.5"/>
+              <rect x="24" y="40" width="32" height="62" rx="4" fill="#7c2856"/>
+              <path d="M24 58 L56 48 L56 58 L24 68 Z" fill="#f5c76b" opacity="0.85"/>
+              <path d="M24 80 L56 70 L56 80 L24 90 Z" fill="#f5c76b" opacity="0.85"/>
+              <rect x="38" y="102" width="4" height="36" rx="2" fill="#d9a554"/>
+              <path class="rocket-flame" d="M34 102 Q40 120 46 102" fill="#ffb84d"/>
+            </svg>
+            <span class="rocket-label">Wish 2</span>
+          </button>
+
+          <button class="rocket-btn" type="button" data-rocket="2" aria-label="Launch rocket 3">
+            <svg viewBox="0 0 80 150" class="rocket-svg">
+              <path d="M40 8 L60 40 L20 40 Z" fill="#f5c76b"/>
+              <path d="M40 8 L50 40 L30 40 Z" fill="#fff4d1" opacity="0.6"/>
+              <rect x="24" y="40" width="32" height="62" rx="4" fill="#46266e"/>
+              <path d="M24 52 L56 64 L56 73 L24 61 Z" fill="#f7cf73"/>
+              <path d="M24 76 L56 88 L56 97 L24 85 Z" fill="#e8a848"/>
+              <rect x="38" y="102" width="4" height="36" rx="2" fill="#d9a554"/>
+              <path class="rocket-flame" d="M34 102 Q40 120 46 102" fill="#ffb84d"/>
+            </svg>
+            <span class="rocket-label">Wish 3</span>
+          </button>
+        </div>
+
+        <p class="subtitle compact" id="rocketsHint">Tap each rocket to launch it into the sky</p>
+        <div class="cta-row hidden" id="rocketsNextWrap">
+          <button class="btn-primary shimmer" type="button" data-next>See my promises</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 7: CONFETTI POPPER & PROMISES -->
+    <section class="chapter" data-step="7" aria-label="Promises for 2027">
+      <div class="chapter-inner">
+        <p class="kicker">WHAT I PROMISE YOU</p>
+        <h2 class="section-title">in 2027</h2>
+
+        <div class="promise-deck" id="promiseDeck">
+          <div class="promise-card" data-promise="0">
+            <span class="promise-heart">💛</span>
+            <p id="promiseText0">Listening better, always</p>
+            <div class="promise-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="promise-card" data-promise="1">
+            <span class="promise-heart">🤝</span>
+            <p id="promiseText1">Owning my mistakes faster</p>
+            <div class="promise-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="promise-card" data-promise="2">
+            <span class="promise-heart">🎉</span>
+            <p id="promiseText2">Cheering loudest in your corner</p>
+            <div class="promise-dots"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <button class="popper-btn" id="popperBtn" type="button" aria-label="Pop confetti cannon">
+          <svg viewBox="0 0 110 120" class="popper-svg">
+            <defs>
+              <linearGradient id="coneGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7cf73"/>
+                <stop offset="100%" stop-color="#a86a1f"/>
+              </linearGradient>
+            </defs>
+            <path d="M55 24 L82 108 L28 108 Z" fill="url(#coneGrad)" stroke="#fff0bf" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M47 48 L67 60 L69 68 L44 56 Z" fill="#4f2278"/>
+            <path d="M40 71 L74 88 L76 96 L37 79 Z" fill="#4f2278"/>
+            <ellipse cx="55" cy="24" rx="22" ry="6" fill="#3a175a" stroke="#f7cf73" stroke-width="2"/>
+          </svg>
+        </button>
+
+        <p class="subtitle compact" id="popperHint">Tap the popper to reveal promise 1 of 3</p>
+        <div class="cta-row hidden" id="popperNextWrap">
+          <button class="btn-primary shimmer" type="button" data-next>Raise a toast</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 8: TOAST & POLAROIDS -->
+    <section class="chapter" data-step="8" aria-label="First Toast">
+      <div class="chapter-inner">
+        <p class="kicker">CHEERS TO US</p>
+        <h2 class="section-title" id="toastTitle">My first toast of 2027</h2>
+
+        <button class="toast-stage" id="toastBtn" type="button" aria-label="Clink glasses">
+          <div class="glass-wrap glass-left">
+            <svg viewBox="0 0 80 180" class="champagne-svg">
+              <defs>
+                <linearGradient id="champLiquid" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff3b5"/>
+                  <stop offset="100%" stop-color="#e3a033"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 14 L62 14 L56 88 C55 102 25 102 24 88 Z" fill="rgba(255,255,255,0.1)" stroke="rgba(255,244,210,0.75)" stroke-width="2"/>
+              <path d="M22 36 L58 36 L54 86 C53 97 27 97 26 86 Z" fill="url(#champLiquid)"/>
+              <circle cx="34" cy="70" r="2" fill="#fff"/>
+              <circle cx="44" cy="54" r="1.7" fill="#fff"/>
+              <circle cx="38" cy="46" r="1.3" fill="#fff"/>
+              <line x1="40" y1="98" x2="40" y2="158" stroke="rgba(255,244,210,0.75)" stroke-width="2.5"/>
+              <ellipse cx="40" cy="160" rx="22" ry="5" fill="rgba(255,244,210,0.55)"/>
+            </svg>
+          </div>
+          <div class="glass-wrap glass-right">
+            <svg viewBox="0 0 80 180" class="champagne-svg">
+              <path d="M18 14 L62 14 L56 88 C55 102 25 102 24 88 Z" fill="rgba(255,255,255,0.1)" stroke="rgba(255,244,210,0.75)" stroke-width="2"/>
+              <path d="M22 36 L58 36 L54 86 C53 97 27 97 26 86 Z" fill="url(#champLiquid)"/>
+              <circle cx="46" cy="74" r="2" fill="#fff"/>
+              <circle cx="36" cy="58" r="1.7" fill="#fff"/>
+              <circle cx="42" cy="45" r="1.3" fill="#fff"/>
+              <line x1="40" y1="98" x2="40" y2="158" stroke="rgba(255,244,210,0.75)" stroke-width="2.5"/>
+              <ellipse cx="40" cy="160" rx="22" ry="5" fill="rgba(255,244,210,0.55)"/>
+            </svg>
+          </div>
+        </button>
+
+        <p class="subtitle compact" id="toastSubtitle">Tap the glasses to clink — to fewer fights &amp; way more laughs!</p>
+
+        <div class="polaroid-section hidden" id="polaroidSection">
+          <p class="kicker">MANIFESTING MORE OF THESE</p>
+          <div class="polaroid-stack" id="polaroidStack" title="Tap to flip through memories">
+            <div class="polaroid" data-idx="0">
+              <div class="polaroid-art art-coffee">
+                <span>☕🌙</span>
+              </div>
+              <p class="polaroid-caption">Late-night talks &amp; coffee runs</p>
+            </div>
+            <div class="polaroid" data-idx="1">
+              <div class="polaroid-art art-laughs">
+                <span>😂✨</span>
+              </div>
+              <p class="polaroid-caption">Laughing at the dumbest jokes</p>
+            </div>
+            <div class="polaroid" data-idx="2">
+              <div class="polaroid-art art-sunset">
+                <span>🌅💛</span>
+              </div>
+              <p class="polaroid-caption">Good vibes only in 2027</p>
+            </div>
+          </div>
+          <p class="micro-hint">Tap the polaroid to shuffle</p>
+          <div class="cta-row">
+            <button class="btn-primary shimmer" type="button" data-next>Open the finale</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 9: GRAND FINALE & OFFICIAL PEACE TREATY -->
+    <section class="chapter" data-step="9" aria-label="Grand Finale">
+      <div class="chapter-inner finale-inner">
+        <p class="kicker">EVERY WISH, EVERY LAUGH, EVERY TRUCE</p>
+        <h2 class="display-title finale-title">
+          Here's to a better <span class="gold-italic">2027</span>
+        </h2>
+        <p class="subtitle compact" id="finaleSub">Glad we're okay again. Seriously, thank you for being in my life.</p>
+
+        <div class="treaty-card glass-card" id="treatyCard">
+          <div class="treaty-header">
+            <span class="treaty-seal">✦</span>
+            <h3>Official 2027 Peace Treaty</h3>
+            <span class="treaty-seal">✦</span>
+          </div>
+          <div class="treaty-grid">
+            <div class="treaty-item" id="treatyToWrap">
+              <span class="treaty-key">Forgiven By</span>
+              <span class="treaty-val" id="treatyTo"></span>
+            </div>
+            <div class="treaty-item hidden" id="treatyFromWrap">
+              <span class="treaty-key">Owed By</span>
+              <span class="treaty-val" id="treatyFrom"></span>
+            </div>
+            <div class="treaty-item wide">
+              <span class="treaty-key">Peace Offering Locked In</span>
+              <span class="treaty-val gold" id="treatyOffer">Coffee &amp; Snacks Run ☕</span>
+            </div>
+            <div class="treaty-item">
+              <span class="treaty-key">Times "No" Ran Away</span>
+              <span class="treaty-val" id="treatyDodges">0</span>
+            </div>
+            <div class="treaty-item">
+              <span class="treaty-key">Drama Clouds Popped</span>
+              <span class="treaty-val" id="treatyClouds">0</span>
+            </div>
+          </div>
+          <div class="treaty-footer">Status: <span>Officially Cool Again ✨</span></div>
+        </div>
+
+        <div class="cta-row wrap">
+          <button class="btn-primary shimmer" id="boomBtn" type="button">More fireworks 🎆</button>
+          <button class="btn-secondary" id="downloadCardBtn" type="button">Save treaty card</button>
+          <button class="btn-ghost" id="replayBtn" type="button">Replay from start</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Navigation Arrows (for easy stepping back/forward) -->
+  <nav class="quick-nav" aria-label="Chapter navigation">
+    <button class="nav-pill" id="prevStepBtn" type="button" aria-label="Previous step">← Back</button>
+  </nav>
+
+  <!-- Personalize Modal -->
+  <div class="modal-backdrop hidden" id="customizeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Personalize This Gift ✨</h3>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-desc">Put your names &amp; note here — updates live and generates a shareable link you can send her!</p>
+      <div class="form-grid">
+        <label>
+          <span>Her Name</span>
+          <input type="text" id="inputTo" placeholder="e.g. Riya" maxlength="24" />
+        </label>
+        <label>
+          <span>Your Name</span>
+          <input type="text" id="inputFrom" placeholder="e.g. Raj" maxlength="24" />
+        </label>
+        <label class="full">
+          <span>Opening Subtitle</span>
+          <input type="text" id="inputHeroSub" placeholder="Short warm line..." maxlength="140" />
+        </label>
+        <label class="full">
+          <span>Apology Line (Middle paragraph)</span>
+          <textarea id="inputApology" rows="3" placeholder="I know I messed up and made you upset..."></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="saveCustomBtn" type="button">Apply changes</button>
+        <button class="btn-secondary" id="copyLinkBtn" type="button">Copy share link</button>
+      </div>
+      <p class="micro-hint" id="copyStatus">&nbsp;</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
