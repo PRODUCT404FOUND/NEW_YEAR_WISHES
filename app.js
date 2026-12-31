@@ -2,10 +2,11 @@
    PERSONALIZE HERE (or click the pencil icon inside the website!)
    ===================================================================== */
 const DEFAULT_CONFIG = {
-  to: "",
-  from: "",
-  // Optional: put a local MP3 filename here (e.g. "music.mp3") to use your own track instead of the built-in melody
-  musicFile: "",
+  to: "AASIYA",
+  from: "HAFIZ",
+  // Drop your MP3 of "Be Intehaan" named "be-intehaan.mp3" in this folder and it plays automatically!
+  // If not found yet, it automatically falls back to the built-in upbeat track.
+  musicFile: "be-intehaan.mp3",
   heroSubtitle:
     "I wanted to catch you before 2027 begins — to say sorry properly, make you smile, and maybe bribe you into forgiving me.",
   noteLine1: "Thank you for being one of my favorite people in 2026.",
@@ -27,7 +28,7 @@ const DEFAULT_CONFIG = {
 const state = {
   config: { ...DEFAULT_CONFIG },
   step: 0,
-  totalSteps: 10,
+  totalSteps: 11,
   soundEnabled: true,
   userMuted: false,
   audioCtx: null,
@@ -114,11 +115,6 @@ function applyConfigToDOM() {
   document.getElementById("treatyOffer").textContent = state.chosenTreat;
   document.getElementById("treatyDodges").textContent = String(state.dodgeCount + state.treatDodgeCount);
   document.getElementById("treatyClouds").textContent = String(state.cloudsPopped);
-
-  document.getElementById("inputTo").value = cleanTo;
-  document.getElementById("inputFrom").value = cleanFrom;
-  document.getElementById("inputHeroSub").value = heroSubtitle;
-  document.getElementById("inputApology").value = noteLine2;
 }
 
 /* =====================================================================
@@ -135,6 +131,7 @@ const music = {
   stepIndex: 0,
   playing: false,
   customAudio: null,
+  customFailed: false,
 };
 
 function createReverbImpulse(ctx, seconds = 1.9, decay = 2.6) {
@@ -439,26 +436,7 @@ function scheduleStep() {
   }
 }
 
-function startBackgroundMusic() {
-  if (state.userMuted) return;
-
-  // Option A: User provided a custom MP3 file
-  if (state.config.musicFile) {
-    if (!music.customAudio) {
-      music.customAudio = new Audio(state.config.musicFile);
-      music.customAudio.loop = true;
-      music.customAudio.volume = 0.45;
-    }
-    music.customAudio.play().then(() => {
-      music.playing = true;
-      soundToggle.classList.add("is-on");
-      const hint = document.getElementById("musicHint");
-      if (hint) hint.textContent = "♪ Playing music — tap top-right icon anytime to mute";
-    }).catch(() => {});
-    return;
-  }
-
-  // Option B: Built-in upbeat feel-good 118 BPM groove
+function startSynthMusic() {
   const ctx = ensureAudio();
   if (!ctx) return;
   setupMusicBus(ctx);
@@ -482,6 +460,36 @@ function startBackgroundMusic() {
   } else {
     ctx.resume().then(beginPlayback).catch(() => {});
   }
+}
+
+function startBackgroundMusic() {
+  if (state.userMuted) return;
+
+  // Option A: Try custom MP3 ("be-intehaan.mp3") first; fall back smoothly if not uploaded yet
+  if (state.config.musicFile && !music.customFailed) {
+    if (!music.customAudio) {
+      music.customAudio = new Audio(state.config.musicFile);
+      music.customAudio.loop = true;
+      music.customAudio.volume = 0.65;
+      music.customAudio.addEventListener("error", () => {
+        music.customFailed = true;
+        music.customAudio = null;
+        startSynthMusic();
+      });
+    }
+    music.customAudio.play().then(() => {
+      music.playing = true;
+      soundToggle.classList.add("is-on");
+      const hint = document.getElementById("musicHint");
+      if (hint) hint.textContent = "♪ Playing Be Intehaan — tap top-right icon anytime to mute";
+    }).catch(() => {
+      if (music.customFailed) startSynthMusic();
+    });
+    return;
+  }
+
+  // Option B: Built-in upbeat feel-good 118 BPM groove
+  startSynthMusic();
 }
 
 function stopBackgroundMusic() {
@@ -824,7 +832,7 @@ function goToStep(index) {
   prevStepBtn.classList.toggle("invisible", clamped === 0);
 
   // Stop background loops when leaving chapters
-  if (clamped !== 9 && state.finaleTimer) {
+  if (clamped !== 10 && state.finaleTimer) {
     clearInterval(state.finaleTimer);
     state.finaleTimer = null;
   }
@@ -835,6 +843,10 @@ function goToStep(index) {
     spawnSparks(cw * 0.5, ch * 0.35, 16);
   }
   if (clamped === 9) {
+    const vid = document.querySelector(".memories-grid video");
+    if (vid) vid.play().catch(() => {});
+  }
+  if (clamped === 10) {
     applyConfigToDOM();
     sfxVictory();
     spawnFirework(cw * 0.25, ch * 0.25, null, 72);
@@ -1309,13 +1321,11 @@ popperBtn.addEventListener("click", () => {
 });
 
 /* =====================================================================
-   CHAPTER 8: TOAST & POLAROIDS
+   CHAPTER 8: TOAST
    ===================================================================== */
 const toastBtn = document.getElementById("toastBtn");
 const toastSubtitle = document.getElementById("toastSubtitle");
-const polaroidSection = document.getElementById("polaroidSection");
-const polaroidStack = document.getElementById("polaroidStack");
-const polaroids = Array.from(polaroidStack.querySelectorAll(".polaroid"));
+const toastNextWrap = document.getElementById("toastNextWrap");
 
 toastBtn.addEventListener("click", () => {
   toastBtn.classList.remove("clinked");
@@ -1332,23 +1342,65 @@ toastBtn.addEventListener("click", () => {
     toastSubtitle.textContent = who
       ? `Cheers to 2027, ${who}! May it be our best year yet ✨`
       : "Cheers to 2027! May it be our best year yet ✨";
-    setTimeout(() => polaroidSection.classList.remove("hidden"), 450);
+    setTimeout(() => toastNextWrap.classList.remove("hidden"), 450);
   }
 });
 
-let polaroidOrder = [0, 1, 2];
-function updatePolaroids() {
-  polaroids.forEach((p, idx) => {
-    const pos = polaroidOrder.indexOf(idx);
-    p.setAttribute("data-pos", String(pos));
-  });
-}
-updatePolaroids();
+/* =====================================================================
+   CHAPTER 9: MEMORIES GALLERY & LIGHTBOX
+   ===================================================================== */
+const lightbox = document.getElementById("lightbox");
+const lightboxClose = document.getElementById("lightboxClose");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxVideo = document.getElementById("lightboxVideo");
+const lightboxCaption = document.getElementById("lightboxCaption");
+let pausedMusicForVideo = false;
 
-polaroidStack.addEventListener("click", () => {
-  polaroidOrder.push(polaroidOrder.shift());
-  updatePolaroids();
-  sfxSparkle();
+document.querySelectorAll(".memory-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    const type = card.dataset.mediaType;
+    const src = card.dataset.mediaSrc;
+    const caption = card.dataset.mediaCaption || "";
+
+    lightboxCaption.textContent = caption;
+    if (type === "video") {
+      lightboxImg.classList.add("hidden");
+      lightboxVideo.src = src;
+      lightboxVideo.classList.remove("hidden");
+      // Pause background song so video audio is clear
+      if (music.customAudio && !music.customAudio.paused) {
+        music.customAudio.pause();
+        pausedMusicForVideo = true;
+      }
+      lightboxVideo.play().catch(() => {});
+    } else {
+      lightboxVideo.pause();
+      lightboxVideo.classList.add("hidden");
+      lightboxImg.src = src;
+      lightboxImg.classList.remove("hidden");
+      sfxSparkle();
+    }
+    lightbox.classList.remove("hidden");
+  });
+});
+
+function closeLightbox() {
+  lightbox.classList.add("hidden");
+  lightboxVideo.pause();
+  lightboxVideo.removeAttribute("src");
+  lightboxVideo.load();
+  if (pausedMusicForVideo && !state.userMuted && music.customAudio) {
+    music.customAudio.play().catch(() => {});
+    pausedMusicForVideo = false;
+  }
+}
+
+lightboxClose.addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !lightbox.classList.contains("hidden")) closeLightbox();
 });
 
 /* =====================================================================
@@ -1404,7 +1456,7 @@ document.getElementById("replayBtn").addEventListener("click", () => {
 
   state.toastDone = false;
   toastBtn.classList.remove("clinked");
-  polaroidSection.classList.add("hidden");
+  toastNextWrap.classList.add("hidden");
 
   goToStep(0);
 });
@@ -1492,67 +1544,6 @@ document.getElementById("downloadCardBtn").addEventListener("click", () => {
   link.href = c.toDataURL("image/png");
   link.click();
   sfxSparkle();
-});
-
-/* =====================================================================
-   CUSTOMIZE MODAL & SHAREABLE LINK
-   ===================================================================== */
-const customizeBtn = document.getElementById("customizeBtn");
-const customizeModal = document.getElementById("customizeModal");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const saveCustomBtn = document.getElementById("saveCustomBtn");
-const copyLinkBtn = document.getElementById("copyLinkBtn");
-const copyStatus = document.getElementById("copyStatus");
-
-customizeBtn.addEventListener("click", () => {
-  applyConfigToDOM();
-  copyStatus.textContent = " ";
-  customizeModal.classList.remove("hidden");
-});
-
-closeModalBtn.addEventListener("click", () => customizeModal.classList.add("hidden"));
-customizeModal.addEventListener("click", (e) => {
-  if (e.target === customizeModal) customizeModal.classList.add("hidden");
-});
-
-function readFormIntoConfig() {
-  const to = document.getElementById("inputTo").value.trim();
-  const from = document.getElementById("inputFrom").value.trim();
-  const sub = document.getElementById("inputHeroSub").value.trim();
-  const msg = document.getElementById("inputApology").value.trim();
-  state.config.to = to;
-  state.config.from = from;
-  if (sub) state.config.heroSubtitle = sub;
-  if (msg) state.config.noteLine2 = msg;
-}
-
-saveCustomBtn.addEventListener("click", () => {
-  readFormIntoConfig();
-  applyConfigToDOM();
-  copyStatus.textContent = "Updated! ✨";
-  sfxSparkle();
-  setTimeout(() => customizeModal.classList.add("hidden"), 500);
-});
-
-copyLinkBtn.addEventListener("click", async () => {
-  readFormIntoConfig();
-  applyConfigToDOM();
-  const url = new URL(window.location.href);
-  url.search = "";
-  if (state.config.to.trim()) url.searchParams.set("to", state.config.to.trim());
-  if (state.config.from.trim()) url.searchParams.set("from", state.config.from.trim());
-  if (state.config.heroSubtitle !== DEFAULT_CONFIG.heroSubtitle) {
-    url.searchParams.set("sub", state.config.heroSubtitle);
-  }
-  if (state.config.noteLine2 !== DEFAULT_CONFIG.noteLine2) {
-    url.searchParams.set("msg", state.config.noteLine2);
-  }
-  try {
-    await navigator.clipboard.writeText(url.toString());
-    copyStatus.textContent = "Shareable link copied! (Host this folder online to send it via WhatsApp)";
-  } catch {
-    copyStatus.textContent = url.toString();
-  }
 });
 
 /* =====================================================================

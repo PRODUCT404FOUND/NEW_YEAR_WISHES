@@ -24,7 +24,7 @@
       <div class="progress-dots" id="progressDots" aria-label="Story progress"></div>
     </div>
     <div class="hud-right">
-      <button class="icon-btn is-on" id="soundToggle" type="button" aria-label="Toggle music &amp; sound" title="Toggle music &amp; sound">
+      <button class="icon-btn is-on" id="soundToggle" type="button" aria-label="Toggle music" title="Toggle music">
         <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
           <line x1="23" y1="9" x2="17" y2="15"></line>
@@ -36,12 +36,6 @@
           <circle cx="18" cy="16" r="3"></circle>
         </svg>
       </button>
-      <button class="icon-btn" id="customizeBtn" type="button" aria-label="Personalize message" title="Personalize names & message">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
-        </svg>
-      </button>
     </div>
   </header>
 
@@ -49,10 +43,10 @@
     <!-- CHAPTER 0: HERO -->
     <section class="chapter active" data-step="0" aria-label="Welcome">
       <div class="chapter-inner hero-inner">
-        <p class="kicker hidden" id="heroFrom"></p>
+        <p class="kicker" id="heroFrom">FROM HAFIZ</p>
         <h1 class="display-title" id="heroHeading">
-          Happy New Year<span id="heroComma" class="hidden">,</span><br class="hidden" id="heroBreak" />
-          <span class="gold-italic hidden" id="heroTo"></span>
+          Happy New Year<span id="heroComma">,</span><br id="heroBreak" />
+          <span class="gold-italic" id="heroTo">AASIYA</span>
         </h1>
         <p class="subtitle" id="heroSubtitle">
           I wanted to catch you before 2027 begins — to say sorry properly, make you smile, and maybe bribe you into forgiving me.
@@ -395,38 +389,51 @@
 
         <p class="subtitle compact" id="toastSubtitle">Tap the glasses to clink — to fewer fights &amp; way more laughs!</p>
 
-        <div class="polaroid-section hidden" id="polaroidSection">
-          <p class="kicker">MANIFESTING MORE OF THESE</p>
-          <div class="polaroid-stack" id="polaroidStack" title="Tap to flip through memories">
-            <div class="polaroid" data-idx="0">
-              <div class="polaroid-art art-coffee">
-                <span>☕🌙</span>
-              </div>
-              <p class="polaroid-caption">Late-night talks &amp; coffee runs</p>
-            </div>
-            <div class="polaroid" data-idx="1">
-              <div class="polaroid-art art-laughs">
-                <span>😂✨</span>
-              </div>
-              <p class="polaroid-caption">Laughing at the dumbest jokes</p>
-            </div>
-            <div class="polaroid" data-idx="2">
-              <div class="polaroid-art art-sunset">
-                <span>🌅💛</span>
-              </div>
-              <p class="polaroid-caption">Good vibes only in 2027</p>
-            </div>
-          </div>
-          <p class="micro-hint">Tap the polaroid to shuffle</p>
-          <div class="cta-row">
-            <button class="btn-primary shimmer" type="button" data-next>Open the finale</button>
-          </div>
+        <div class="cta-row hidden" id="toastNextWrap">
+          <button class="btn-primary shimmer" type="button" data-next>See our favorite moments ✨</button>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 9: GRAND FINALE & OFFICIAL PEACE TREATY -->
-    <section class="chapter" data-step="9" aria-label="Grand Finale">
+    <!-- CHAPTER 9: DEDICATED MEMORIES GALLERY (ALL 3 FULLY VISIBLE!) -->
+    <section class="chapter chapter-wide" data-step="9" aria-label="Our Memories">
+      <div class="chapter-inner memories-inner">
+        <p class="kicker">MANIFESTING MORE OF THESE IN 2027</p>
+        <h2 class="section-title">My favorite memories</h2>
+        <p class="subtitle compact">Tap any photo or the video to view it big ✨</p>
+
+        <div class="memories-grid" id="memoriesGrid">
+          <button class="memory-card tilt-left" type="button" data-media-type="image" data-media-src="photo1.jpg" data-media-caption="Festive nights &amp; favorite memories">
+            <div class="memory-frame">
+              <img src="photo1.jpg" alt="Hafiz and Aasiya smiling together" class="memory-media pos-garba" loading="eager" />
+            </div>
+            <p class="memory-caption">Festive nights &amp; favorite memories</p>
+          </button>
+
+          <button class="memory-card tilt-center" type="button" data-media-type="image" data-media-src="photo2.jpg" data-media-caption="Filter coffee &amp; good talks ☕">
+            <div class="memory-frame">
+              <img src="photo2.jpg" alt="Filter coffee date" class="memory-media pos-coffee" loading="eager" />
+            </div>
+            <p class="memory-caption">Filter coffee &amp; good talks ☕</p>
+          </button>
+
+          <button class="memory-card tilt-right" type="button" data-media-type="video" data-media-src="memory.mp4" data-media-caption="Letting you do my makeup 😂">
+            <div class="memory-frame">
+              <video src="memory.mp4" class="memory-media pos-video video-bright" autoplay loop muted playsinline preload="auto"></video>
+              <span class="polaroid-badge">▶ Tap to watch</span>
+            </div>
+            <p class="memory-caption">Letting you do my makeup 😂</p>
+          </button>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn-primary shimmer" type="button" data-next>Open the finale</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 10: GRAND FINALE & OFFICIAL PEACE TREATY -->
+    <section class="chapter" data-step="10" aria-label="Grand Finale">
       <div class="chapter-inner finale-inner">
         <p class="kicker">EVERY WISH, EVERY LAUGH, EVERY TRUCE</p>
         <h2 class="display-title finale-title">
@@ -443,11 +450,11 @@
           <div class="treaty-grid">
             <div class="treaty-item" id="treatyToWrap">
               <span class="treaty-key">Forgiven By</span>
-              <span class="treaty-val" id="treatyTo"></span>
+              <span class="treaty-val" id="treatyTo">AASIYA</span>
             </div>
-            <div class="treaty-item hidden" id="treatyFromWrap">
+            <div class="treaty-item" id="treatyFromWrap">
               <span class="treaty-key">Owed By</span>
-              <span class="treaty-val" id="treatyFrom"></span>
+              <span class="treaty-val" id="treatyFrom">HAFIZ</span>
             </div>
             <div class="treaty-item wide">
               <span class="treaty-key">Peace Offering Locked In</span>
@@ -479,37 +486,13 @@
     <button class="nav-pill" id="prevStepBtn" type="button" aria-label="Previous step">← Back</button>
   </nav>
 
-  <!-- Personalize Modal -->
-  <div class="modal-backdrop hidden" id="customizeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card glass-card">
-      <div class="modal-head">
-        <h3 id="modalTitle">Personalize This Gift ✨</h3>
-        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal">✕</button>
-      </div>
-      <p class="modal-desc">Put your names &amp; note here — updates live and generates a shareable link you can send her!</p>
-      <div class="form-grid">
-        <label>
-          <span>Her Name</span>
-          <input type="text" id="inputTo" placeholder="e.g. Riya" maxlength="24" />
-        </label>
-        <label>
-          <span>Your Name</span>
-          <input type="text" id="inputFrom" placeholder="e.g. Raj" maxlength="24" />
-        </label>
-        <label class="full">
-          <span>Opening Subtitle</span>
-          <input type="text" id="inputHeroSub" placeholder="Short warm line..." maxlength="140" />
-        </label>
-        <label class="full">
-          <span>Apology Line (Middle paragraph)</span>
-          <textarea id="inputApology" rows="3" placeholder="I know I messed up and made you upset..."></textarea>
-        </label>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="saveCustomBtn" type="button">Apply changes</button>
-        <button class="btn-secondary" id="copyLinkBtn" type="button">Copy share link</button>
-      </div>
-      <p class="micro-hint" id="copyStatus">&nbsp;</p>
+  <!-- Lightbox Modal for Photos & Video -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Memory preview">
+    <button class="icon-btn lightbox-close" id="lightboxClose" type="button" aria-label="Close preview">✕</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" class="lightbox-media hidden" alt="Memory" />
+      <video id="lightboxVideo" class="lightbox-media video-bright hidden" controls playsinline loop></video>
+      <p class="lightbox-caption" id="lightboxCaption"></p>
     </div>
   </div>
 
