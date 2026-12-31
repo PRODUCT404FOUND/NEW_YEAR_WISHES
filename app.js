@@ -28,7 +28,7 @@ const DEFAULT_CONFIG = {
 const state = {
   config: { ...DEFAULT_CONFIG },
   step: 0,
-  totalSteps: 11,
+  totalSteps: 13,
   soundEnabled: true,
   userMuted: false,
   audioCtx: null,
@@ -832,21 +832,29 @@ function goToStep(index) {
   prevStepBtn.classList.toggle("invisible", clamped === 0);
 
   // Stop background loops when leaving chapters
-  if (clamped !== 10 && state.finaleTimer) {
+  if (clamped !== 12 && state.finaleTimer) {
     clearInterval(state.finaleTimer);
     state.finaleTimer = null;
   }
-  if (clamped !== 5) stopMiniGame();
+  if (clamped !== 6) stopMiniGame();
 
   // Trigger chapter entry effects
   if (clamped === 0) {
     spawnSparks(cw * 0.5, ch * 0.35, 16);
   }
-  if (clamped === 9) {
-    const vid = document.querySelector(".memories-grid video");
-    if (vid) vid.play().catch(() => {});
+  if (clamped === 5 && !quizBuilt) {
+    renderQuizQuestion();
+    quizBuilt = true;
   }
-  if (clamped === 10) {
+  if (clamped === 7 && !matchBuilt) {
+    initMatchGame();
+  }
+  if (clamped === 11) {
+    document.querySelectorAll(".memories-grid video").forEach((vid) => {
+      vid.play().catch(() => {});
+    });
+  }
+  if (clamped === 12) {
     applyConfigToDOM();
     sfxVictory();
     spawnFirework(cw * 0.25, ch * 0.25, null, 72);
@@ -1226,7 +1234,7 @@ function spawnGameItem() {
         sfxVictory();
         spawnFirework(cw * 0.5, ch * 0.35, null, 70);
         minigameMsg.textContent = "2027 wishes unlocked! 🎆";
-        startMiniGameBtn.textContent = "Light the fireworks →";
+        startMiniGameBtn.textContent = "Next mini-game →";
         minigameOverlay.classList.remove("hidden");
       }
     }
@@ -1237,7 +1245,7 @@ function spawnGameItem() {
 
 startMiniGameBtn.addEventListener("click", () => {
   if (state.starsCaught >= 5) {
-    goToStep(6);
+    goToStep(7);
     return;
   }
   minigameOverlay.classList.add("hidden");
@@ -1347,41 +1355,58 @@ toastBtn.addEventListener("click", () => {
 });
 
 /* =====================================================================
-   CHAPTER 9: MEMORIES GALLERY & LIGHTBOX
+   CHAPTER 9: MEMORIES GALLERY & LIGHTBOX (with Next/Prev navigation)
    ===================================================================== */
 const lightbox = document.getElementById("lightbox");
 const lightboxClose = document.getElementById("lightboxClose");
+const lightboxPrev = document.getElementById("lightboxPrev");
+const lightboxNext = document.getElementById("lightboxNext");
 const lightboxImg = document.getElementById("lightboxImg");
 const lightboxVideo = document.getElementById("lightboxVideo");
 const lightboxCaption = document.getElementById("lightboxCaption");
+const lightboxCount = document.getElementById("lightboxCount");
+const memoryCards = Array.from(document.querySelectorAll(".memory-card"));
+let currentMediaIdx = 0;
 let pausedMusicForVideo = false;
 
-document.querySelectorAll(".memory-card").forEach((card) => {
-  card.addEventListener("click", () => {
-    const type = card.dataset.mediaType;
-    const src = card.dataset.mediaSrc;
-    const caption = card.dataset.mediaCaption || "";
+function showLightboxItem(idx) {
+  currentMediaIdx = (idx + memoryCards.length) % memoryCards.length;
+  const card = memoryCards[currentMediaIdx];
+  const type = card.dataset.mediaType;
+  const src = card.dataset.mediaSrc;
+  const caption = card.dataset.mediaCaption || "";
 
-    lightboxCaption.textContent = caption;
-    if (type === "video") {
-      lightboxImg.classList.add("hidden");
-      lightboxVideo.src = src;
-      lightboxVideo.classList.remove("hidden");
-      // Pause background song so video audio is clear
-      if (music.customAudio && !music.customAudio.paused) {
-        music.customAudio.pause();
-        pausedMusicForVideo = true;
-      }
-      lightboxVideo.play().catch(() => {});
-    } else {
-      lightboxVideo.pause();
-      lightboxVideo.classList.add("hidden");
-      lightboxImg.src = src;
-      lightboxImg.classList.remove("hidden");
-      sfxSparkle();
+  lightboxCaption.textContent = caption;
+  lightboxCount.textContent = `${currentMediaIdx + 1} / ${memoryCards.length}`;
+
+  if (type === "video") {
+    lightboxImg.classList.add("hidden");
+    lightboxVideo.classList.toggle("video-bright", src === "memory.mp4");
+    lightboxVideo.src = src;
+    lightboxVideo.classList.remove("hidden");
+    if (music.customAudio && !music.customAudio.paused) {
+      music.customAudio.pause();
+      pausedMusicForVideo = true;
     }
-    lightbox.classList.remove("hidden");
-  });
+    lightboxVideo.play().catch(() => {});
+  } else {
+    lightboxVideo.pause();
+    lightboxVideo.removeAttribute("src");
+    lightboxVideo.load();
+    lightboxVideo.classList.add("hidden");
+    if (pausedMusicForVideo && !state.userMuted && music.customAudio) {
+      music.customAudio.play().catch(() => {});
+      pausedMusicForVideo = false;
+    }
+    lightboxImg.src = src;
+    lightboxImg.classList.remove("hidden");
+    sfxSparkle();
+  }
+  lightbox.classList.remove("hidden");
+}
+
+memoryCards.forEach((card, idx) => {
+  card.addEventListener("click", () => showLightboxItem(idx));
 });
 
 function closeLightbox() {
@@ -1395,12 +1420,23 @@ function closeLightbox() {
   }
 }
 
+lightboxPrev.addEventListener("click", (e) => {
+  e.stopPropagation();
+  showLightboxItem(currentMediaIdx - 1);
+});
+lightboxNext.addEventListener("click", (e) => {
+  e.stopPropagation();
+  showLightboxItem(currentMediaIdx + 1);
+});
 lightboxClose.addEventListener("click", closeLightbox);
 lightbox.addEventListener("click", (e) => {
   if (e.target === lightbox) closeLightbox();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !lightbox.classList.contains("hidden")) closeLightbox();
+  if (lightbox.classList.contains("hidden")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") showLightboxItem(currentMediaIdx - 1);
+  if (e.key === "ArrowRight") showLightboxItem(currentMediaIdx + 1);
 });
 
 /* =====================================================================
@@ -1457,6 +1493,20 @@ document.getElementById("replayBtn").addEventListener("click", () => {
   state.toastDone = false;
   toastBtn.classList.remove("clinked");
   toastNextWrap.classList.add("hidden");
+
+  quizIdx = 0;
+  quizBuilt = false;
+  quizNextWrap.classList.add("hidden");
+  renderQuizQuestion();
+
+  matchBuilt = false;
+  matchPairsFound = 0;
+  matchMoves = 0;
+  matchNextWrap.classList.add("hidden");
+  initMatchGame();
+
+  secretNoteBox.classList.add("hidden");
+  document.querySelectorAll(".open-pill").forEach((p) => p.classList.remove("active"));
 
   goToStep(0);
 });
@@ -1544,6 +1594,232 @@ document.getElementById("downloadCardBtn").addEventListener("click", () => {
   link.href = c.toDataURL("image/png");
   link.click();
   sfxSparkle();
+});
+
+/* =====================================================================
+   LIVE 2027 COUNTDOWN
+   ===================================================================== */
+const countdownTimeEl = document.getElementById("countdownTime");
+function updateCountdown() {
+  const target = new Date("2027-01-01T00:00:00").getTime();
+  const diff = target - Date.now();
+  if (diff <= 0) {
+    countdownTimeEl.textContent = "HAPPY 2027! ✨";
+    return;
+  }
+  const hrs = Math.floor(diff / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  countdownTimeEl.textContent = `${pad(hrs)}h : ${pad(mins)}m : ${pad(secs)}s`;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* =====================================================================
+   CHAPTER 5: FUN QUICK QUIZ
+   ===================================================================== */
+const QUIZ_QUESTIONS = [
+  {
+    q: "Who actually has the better filter coffee taste?",
+    options: [
+      { text: "Aasiya (obviously)", ok: true, msg: "Correct!! Zero arguing with the coffee expert ☕" },
+      { text: "Hafiz", ok: false, msg: "Bold guess… try the obvious one 😂" },
+      { text: "The white cat", ok: false, msg: "The cat only approves forced cuddles 🐾" },
+      { text: "Neither", ok: false, msg: "Blasphemy! Pick again!" },
+    ],
+  },
+  {
+    q: "Official caption of that heart-filter video of us?",
+    options: [
+      { text: "Do bhai dono tabahi!! 😂", ok: true, msg: "10/10 memory unlocked! Iconic clip 🔥" },
+      { text: "Two serious adults", ok: false, msg: "Literally zero evidence of that." },
+      { text: "Cooking tutorial", ok: false, msg: "Nope, only lip gloss was involved 💄" },
+      { text: "Quiet study session", ok: false, msg: "Nice try — pick the chaotic one!" },
+    ],
+  },
+  {
+    q: "Who's banned from staying mad in 2027?",
+    options: [
+      { text: "Both of us (mostly Hafiz)", ok: true, msg: "Deal sealed! Good vibes only in 2027 ✨" },
+      { text: "Just the cat", ok: false, msg: "The cat didn't even start it! 🐾" },
+      { text: "Staying mad forever", ok: false, msg: "Declined! That option is illegal here 😌" },
+      { text: "Ask me in 2028", ok: false, msg: "Way too long — pick the first one!" },
+    ],
+  },
+];
+
+const quizProgress = document.getElementById("quizProgress");
+const quizQuestion = document.getElementById("quizQuestion");
+const quizOptions = document.getElementById("quizOptions");
+const quizFeedback = document.getElementById("quizFeedback");
+const quizNextWrap = document.getElementById("quizNextWrap");
+let quizIdx = 0;
+let quizBuilt = false;
+
+function renderQuizQuestion() {
+  const item = QUIZ_QUESTIONS[quizIdx];
+  quizProgress.textContent = `Question ${quizIdx + 1} of ${QUIZ_QUESTIONS.length}`;
+  quizQuestion.textContent = item.q;
+  quizFeedback.textContent = "Pick the right one ✨";
+  quizOptions.innerHTML = "";
+
+  item.options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quiz-opt";
+    btn.textContent = opt.text;
+    btn.addEventListener("click", () => {
+      if (opt.ok) {
+        btn.classList.add("correct");
+        quizFeedback.textContent = opt.msg;
+        sfxSparkle();
+        const r = btn.getBoundingClientRect();
+        spawnSparks(r.left + r.width / 2, r.top + r.height / 2, 24, "#ffd97d");
+        Array.from(quizOptions.children).forEach((b) => (b.disabled = true));
+
+        setTimeout(() => {
+          if (quizIdx < QUIZ_QUESTIONS.length - 1) {
+            quizIdx += 1;
+            renderQuizQuestion();
+          } else {
+            quizProgress.textContent = "3 / 3 · Nailed it! 🏆";
+            quizFeedback.textContent = "100% certified icon behavior ✨";
+            spawnConfettiBurst(cw * 0.5, ch * 0.45, 50);
+            quizNextWrap.classList.remove("hidden");
+          }
+        }, 900);
+      } else {
+        btn.classList.remove("wrong");
+        void btn.offsetWidth;
+        btn.classList.add("wrong");
+        quizFeedback.textContent = opt.msg;
+        sfxBoop();
+      }
+    });
+    quizOptions.appendChild(btn);
+  });
+}
+
+/* =====================================================================
+   CHAPTER 7: MINI-GAME 2 — MEMORY MATCH (4 PAIRS)
+   ===================================================================== */
+const matchGrid = document.getElementById("matchGrid");
+const matchPairsEl = document.getElementById("matchPairs");
+const matchMovesEl = document.getElementById("matchMoves");
+const matchFeedback = document.getElementById("matchFeedback");
+const matchNextWrap = document.getElementById("matchNextWrap");
+
+const MATCH_SYMBOLS = [
+  { id: "coffee", emoji: "☕", label: "Coffee" },
+  { id: "cat", emoji: "🐾", label: "Fluffy" },
+  { id: "gloss", emoji: "💄", label: "Gloss" },
+  { id: "spark", emoji: "✨", label: "2027" },
+];
+
+let matchBuilt = false;
+let flippedCards = [];
+let matchLock = false;
+let matchPairsFound = 0;
+let matchMoves = 0;
+
+function initMatchGame() {
+  matchBuilt = true;
+  flippedCards = [];
+  matchLock = false;
+  matchPairsFound = 0;
+  matchMoves = 0;
+  matchPairsEl.textContent = "0 / 4";
+  matchMovesEl.textContent = "0";
+  matchFeedback.textContent = "Tap any card to start flipping ✨";
+  matchNextWrap.classList.add("hidden");
+
+  const deck = [...MATCH_SYMBOLS, ...MATCH_SYMBOLS]
+    .sort(() => Math.random() - 0.5);
+
+  matchGrid.innerHTML = "";
+  deck.forEach((sym) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "match-card";
+    card.dataset.sym = sym.id;
+    card.innerHTML = `
+      <span class="match-face match-front">✦</span>
+      <span class="match-face match-back">
+        <span class="match-emoji">${sym.emoji}</span>
+        <span class="match-lbl">${sym.label}</span>
+      </span>
+    `;
+    card.addEventListener("click", () => handleMatchFlip(card));
+    matchGrid.appendChild(card);
+  });
+}
+
+function handleMatchFlip(card) {
+  if (matchLock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+  card.classList.add("flipped");
+  sfxBoop();
+  flippedCards.push(card);
+
+  if (flippedCards.length < 2) return;
+  matchMoves += 1;
+  matchMovesEl.textContent = String(matchMoves);
+  const [a, b] = flippedCards;
+  matchLock = true;
+
+  if (a.dataset.sym === b.dataset.sym) {
+    a.classList.add("matched");
+    b.classList.add("matched");
+    flippedCards = [];
+    matchLock = false;
+    matchPairsFound += 1;
+    matchPairsEl.textContent = `${matchPairsFound} / 4`;
+    sfxSparkle();
+    const r = b.getBoundingClientRect();
+    spawnSparks(r.left + r.width / 2, r.top + r.height / 2, 20, "#f5c76b");
+
+    if (matchPairsFound === 4) {
+      matchFeedback.textContent = `ALL MATCHED in ${matchMoves} moves!! 🎉`;
+      spawnConfettiBurst(cw * 0.5, ch * 0.5, 58);
+      matchNextWrap.classList.remove("hidden");
+    } else {
+      matchFeedback.textContent = "Matched! Keep going ✨";
+    }
+  } else {
+    matchFeedback.textContent = "Nope — try again! 😄";
+    setTimeout(() => {
+      a.classList.remove("flipped");
+      b.classList.remove("flipped");
+      flippedCards = [];
+      matchLock = false;
+    }, 680);
+  }
+}
+
+/* =====================================================================
+   CHAPTER 12: SECRET "OPEN WHEN…" NOTES
+   ===================================================================== */
+const SECRET_NOTES = {
+  upset:
+    "Stop scrolling and text or call me right away. Zero ego, zero excuses — I care way too much to leave things weird.",
+  rough:
+    "Take a deep breath. Remember the cat, good filter coffee, and that golden sunset glow. You've got way brighter days ahead in 2027.",
+  laugh:
+    "Just picture me sitting completely still in the car letting you put lip gloss on me. Instant mood lift 😂",
+};
+const secretNoteBox = document.getElementById("secretNoteBox");
+const secretNoteText = document.getElementById("secretNoteText");
+
+document.querySelectorAll(".open-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll(".open-pill").forEach((p) => p.classList.remove("active"));
+    pill.classList.add("active");
+    secretNoteText.textContent = SECRET_NOTES[pill.dataset.note] || "";
+    secretNoteBox.classList.remove("hidden");
+    sfxSparkle();
+    const r = pill.getBoundingClientRect();
+    spawnSparks(r.left + r.width / 2, r.top + r.height / 2, 16, "#ffd97d");
+  });
 });
 
 /* =====================================================================

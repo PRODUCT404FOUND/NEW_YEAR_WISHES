@@ -48,6 +48,10 @@
           Happy New Year<span id="heroComma">,</span><br id="heroBreak" />
           <span class="gold-italic" id="heroTo">AASIYA</span>
         </h1>
+        <div class="countdown-pill" id="countdownPill" aria-label="Countdown to 2027">
+          <span class="cd-label">2027 in</span>
+          <span class="cd-time" id="countdownTime">--:--:--</span>
+        </div>
         <p class="subtitle" id="heroSubtitle">
           I wanted to catch you before 2027 begins — to say sorry properly, make you smile, and maybe bribe you into forgiving me.
         </p>
@@ -219,10 +223,29 @@
       </div>
     </section>
 
-    <!-- CHAPTER 5: MINI-GAME (CATCH 5 WISHING STARS) -->
-    <section class="chapter" data-step="5" aria-label="Catch Wishing Stars">
+    <!-- CHAPTER 5: FUN QUICK QUIZ -->
+    <section class="chapter" data-step="5" aria-label="Fun Quiz">
       <div class="chapter-inner">
-        <p class="kicker">STEP 3 · MINI-GAME</p>
+        <p class="kicker">STEP 3 · QUICK QUIZ</p>
+        <h2 class="section-title">How well do you know us?</h2>
+        <div class="quiz-progress" id="quizProgress">Question 1 of 3</div>
+
+        <div class="quiz-card glass-card" id="quizCard">
+          <p class="quiz-question" id="quizQuestion">Loading question…</p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <p class="quiz-feedback" id="quizFeedback">&nbsp;</p>
+        </div>
+
+        <div class="cta-row hidden" id="quizNextWrap">
+          <button class="btn-primary shimmer" type="button" data-next>Next mini-game ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6: MINI-GAME (CATCH 5 WISHING STARS) -->
+    <section class="chapter" data-step="6" aria-label="Catch Wishing Stars">
+      <div class="chapter-inner">
+        <p class="kicker">STEP 4 · MINI-GAME 1</p>
         <h2 class="section-title">Catch 5 Wishing Stars</h2>
         <p class="subtitle compact">Tap the golden stars for 2027 — and pop any grumpy 2026 drama clouds!</p>
 
@@ -243,8 +266,29 @@
       </div>
     </section>
 
-    <!-- CHAPTER 6: THREE FIREWORK WISHES -->
-    <section class="chapter" data-step="6" aria-label="Firework Wishes">
+    <!-- CHAPTER 7: MINI-GAME 2 — MEMORY MATCH -->
+    <section class="chapter" data-step="7" aria-label="Memory Match Game">
+      <div class="chapter-inner">
+        <p class="kicker">STEP 5 · MINI-GAME 2</p>
+        <h2 class="section-title">Match Our Vibes</h2>
+        <p class="subtitle compact">Flip two cards at a time and find all 4 pairs!</p>
+
+        <div class="match-stats">
+          <span>Pairs: <strong id="matchPairs">0 / 4</strong></span>
+          <span>Moves: <strong id="matchMoves">0</strong></span>
+        </div>
+
+        <div class="match-grid" id="matchGrid"></div>
+        <p class="game-commentary small" id="matchFeedback">Tap any card to start flipping ✨</p>
+
+        <div class="cta-row hidden" id="matchNextWrap">
+          <button class="btn-primary shimmer" type="button" data-next>Light the fireworks 🎆</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 8: THREE FIREWORK WISHES -->
+    <section class="chapter" data-step="8" aria-label="Firework Wishes">
       <div class="chapter-inner">
         <p class="kicker">MY WISHES FOR YOU</p>
         <h2 class="section-title">Light all three rockets</h2>
@@ -304,8 +348,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER 7: CONFETTI POPPER & PROMISES -->
-    <section class="chapter" data-step="7" aria-label="Promises for 2027">
+    <!-- CHAPTER 9: CONFETTI POPPER & PROMISES -->
+    <section class="chapter" data-step="9" aria-label="Promises for 2027">
       <div class="chapter-inner">
         <p class="kicker">WHAT I PROMISE YOU</p>
         <h2 class="section-title">in 2027</h2>
@@ -350,8 +394,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER 8: TOAST & POLAROIDS -->
-    <section class="chapter" data-step="8" aria-label="First Toast">
+    <!-- CHAPTER 10: TOAST & POLAROIDS -->
+    <section class="chapter" data-step="10" aria-label="First Toast">
       <div class="chapter-inner">
         <p class="kicker">CHEERS TO US</p>
         <h2 class="section-title" id="toastTitle">My first toast of 2027</h2>
@@ -395,34 +439,70 @@
       </div>
     </section>
 
-    <!-- CHAPTER 9: DEDICATED MEMORIES GALLERY (ALL 3 FULLY VISIBLE!) -->
-    <section class="chapter chapter-wide" data-step="9" aria-label="Our Memories">
+    <!-- CHAPTER 11: DEDICATED MEMORIES GALLERY (ALL 8 FULLY VISIBLE!) -->
+    <section class="chapter chapter-wide" data-step="11" aria-label="Our Memories">
       <div class="chapter-inner memories-inner">
         <p class="kicker">MANIFESTING MORE OF THESE IN 2027</p>
         <h2 class="section-title">My favorite memories</h2>
         <p class="subtitle compact">Tap any photo or the video to view it big ✨</p>
 
         <div class="memories-grid" id="memoriesGrid">
-          <button class="memory-card tilt-left" type="button" data-media-type="image" data-media-src="photo1.jpg" data-media-caption="Festive nights &amp; favorite memories">
+          <button class="memory-card tilt-a" type="button" data-idx="0" data-media-type="image" data-media-src="photo1.jpg" data-media-caption="Festive nights &amp; favorite memories">
             <div class="memory-frame">
               <img src="photo1.jpg" alt="Hafiz and Aasiya smiling together" class="memory-media pos-garba" loading="eager" />
             </div>
             <p class="memory-caption">Festive nights &amp; favorite memories</p>
           </button>
 
-          <button class="memory-card tilt-center" type="button" data-media-type="image" data-media-src="photo2.jpg" data-media-caption="Filter coffee &amp; good talks ☕">
+          <button class="memory-card tilt-b" type="button" data-idx="1" data-media-type="video" data-media-src="memory2.mp4" data-media-caption="Do bhai dono tabahi!! 😂">
+            <div class="memory-frame">
+              <video src="memory2.mp4" class="memory-media pos-video2" autoplay loop muted playsinline preload="metadata"></video>
+              <span class="polaroid-badge">▶ Video</span>
+            </div>
+            <p class="memory-caption">Do bhai dono tabahi!! 😂</p>
+          </button>
+
+          <button class="memory-card tilt-c" type="button" data-idx="2" data-media-type="image" data-media-src="photo5.jpg" data-media-caption="Golden hour vibes ✨">
+            <div class="memory-frame">
+              <img src="photo5.jpg" alt="Golden hour sunset" class="memory-media pos-sunset" loading="eager" />
+            </div>
+            <p class="memory-caption">Golden hour vibes ✨</p>
+          </button>
+
+          <button class="memory-card tilt-d" type="button" data-idx="3" data-media-type="image" data-media-src="photo2.jpg" data-media-caption="Filter coffee &amp; good talks ☕">
             <div class="memory-frame">
               <img src="photo2.jpg" alt="Filter coffee date" class="memory-media pos-coffee" loading="eager" />
             </div>
             <p class="memory-caption">Filter coffee &amp; good talks ☕</p>
           </button>
 
-          <button class="memory-card tilt-right" type="button" data-media-type="video" data-media-src="memory.mp4" data-media-caption="Letting you do my makeup 😂">
+          <button class="memory-card tilt-d" type="button" data-idx="4" data-media-type="image" data-media-src="photo4.jpg" data-media-caption="The cutest co-pilot 🤍">
             <div class="memory-frame">
-              <video src="memory.mp4" class="memory-media pos-video video-bright" autoplay loop muted playsinline preload="auto"></video>
-              <span class="polaroid-badge">▶ Tap to watch</span>
+              <img src="photo4.jpg" alt="White cat on shoulder" class="memory-media pos-cat" loading="eager" />
+            </div>
+            <p class="memory-caption">The cutest co-pilot 🤍</p>
+          </button>
+
+          <button class="memory-card tilt-a" type="button" data-idx="5" data-media-type="video" data-media-src="memory.mp4" data-media-caption="Letting you do my makeup 😂">
+            <div class="memory-frame">
+              <video src="memory.mp4" class="memory-media pos-video video-bright" autoplay loop muted playsinline preload="metadata"></video>
+              <span class="polaroid-badge">▶ Video</span>
             </div>
             <p class="memory-caption">Letting you do my makeup 😂</p>
+          </button>
+
+          <button class="memory-card tilt-c" type="button" data-idx="6" data-media-type="image" data-media-src="photo3.jpg" data-media-caption="Main character energy ✨">
+            <div class="memory-frame">
+              <img src="photo3.jpg" alt="Portrait" class="memory-media pos-portrait" loading="eager" />
+            </div>
+            <p class="memory-caption">Main character energy ✨</p>
+          </button>
+
+          <button class="memory-card tilt-b" type="button" data-idx="7" data-media-type="image" data-media-src="photo6.jpg" data-media-caption="Forced cuddles club 🐾">
+            <div class="memory-frame">
+              <img src="photo6.jpg" alt="Mirror selfie with cat" class="memory-media pos-cuddles" loading="eager" />
+            </div>
+            <p class="memory-caption">Forced cuddles club 🐾</p>
           </button>
         </div>
 
@@ -432,8 +512,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER 10: GRAND FINALE & OFFICIAL PEACE TREATY -->
-    <section class="chapter" data-step="10" aria-label="Grand Finale">
+    <!-- CHAPTER 12: GRAND FINALE & OFFICIAL PEACE TREATY -->
+    <section class="chapter" data-step="12" aria-label="Grand Finale">
       <div class="chapter-inner finale-inner">
         <p class="kicker">EVERY WISH, EVERY LAUGH, EVERY TRUCE</p>
         <h2 class="display-title finale-title">
@@ -472,6 +552,18 @@
           <div class="treaty-footer">Status: <span>Officially Cool Again ✨</span></div>
         </div>
 
+        <div class="open-when-wrap">
+          <p class="kicker">SECRET "OPEN WHEN…" NOTES</p>
+          <div class="open-when-row">
+            <button class="open-pill" type="button" data-note="upset">😔 When you're upset</button>
+            <button class="open-pill" type="button" data-note="rough">🌧️ On a rough day</button>
+            <button class="open-pill" type="button" data-note="laugh">😂 When you need a laugh</button>
+          </div>
+          <div class="secret-note glass-card hidden" id="secretNoteBox">
+            <p id="secretNoteText"></p>
+          </div>
+        </div>
+
         <div class="cta-row wrap">
           <button class="btn-primary shimmer" id="boomBtn" type="button">More fireworks 🎆</button>
           <button class="btn-secondary" id="downloadCardBtn" type="button">Save treaty card</button>
@@ -486,14 +578,17 @@
     <button class="nav-pill" id="prevStepBtn" type="button" aria-label="Previous step">← Back</button>
   </nav>
 
-  <!-- Lightbox Modal for Photos & Video -->
+  <!-- Lightbox Modal for Photos & Videos -->
   <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Memory preview">
     <button class="icon-btn lightbox-close" id="lightboxClose" type="button" aria-label="Close preview">✕</button>
+    <button class="icon-btn lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous memory">‹</button>
     <div class="lightbox-content">
       <img id="lightboxImg" class="lightbox-media hidden" alt="Memory" />
-      <video id="lightboxVideo" class="lightbox-media video-bright hidden" controls playsinline loop></video>
+      <video id="lightboxVideo" class="lightbox-media hidden" controls playsinline loop></video>
       <p class="lightbox-caption" id="lightboxCaption"></p>
+      <span class="lightbox-count" id="lightboxCount">1 / 8</span>
     </div>
+    <button class="icon-btn lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Next memory">›</button>
   </div>
 
   <script src="app.js"></script>
